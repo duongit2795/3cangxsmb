@@ -1,8 +1,7 @@
 // Trang "Cầu lô 2 số".
-import { bridges, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=5';
-import { $, el, row, num, nf } from './dom.js?v=5';
+import { bridges, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=6';
+import { $, el, row, num, nf, pct } from './dom.js?v=6';
 
-const pct = x => `${(x * 100).toFixed(1).replace('.', ',')}%`;
 const LIMIT = 100;
 let draws = [], both = false, result = null, ready = false;
 

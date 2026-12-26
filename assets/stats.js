@@ -120,3 +120,32 @@ export function bridges(draws, both, range) {
   running.sort((x, y) => y.run - x.run || x.pair - y.pair);
   return { running, byRun: Array.from(total, (t, k) => ({ total: t, hits: hits[k] })) };
 }
+
+/** Xác suất lý thuyết trong một kỳ (27 giải, mỗi giải có 2 số cuối ngẫu nhiên từ 00 đến 99). */
+export const LO_ONE = 1 - 0.99 ** 27;
+export const LO_ANY2 = 1 - 0.98 ** 27; // ít nhất một trong hai số
+export const LO_BOTH = 2 * LO_ONE - LO_ANY2; // cả hai số cùng ra
+
+/** Mỗi kỳ, từng số trong `nums` ra mấy lần. Mới nhất trước. */
+export const loTimes = (draws, nums) => draws.map(d => {
+  const tails = d.nums.map(x => x.slice(-2));
+  return nums.map(n => tails.filter(t => t === n).length);
+});
+
+/**
+ * Trên toàn bộ dữ liệu và cả 100 số: khi một số đang vắng `gap` kỳ thì kỳ kế tiếp ra bao nhiêu lần.
+ * gap = 0: đúng các số vừa ra; gap > 0: các số đã vắng từ `gap` kỳ trở lên.
+ */
+export function afterGap(draws, gap) {
+  const away = Array(100).fill(null); // null: chưa ra lần nào nên chưa biết vắng bao lâu
+  let total = 0, hits = 0;
+  for (let i = draws.length - 1; i >= 0; i--) {
+    const seen = new Set(draws[i].nums.map(x => +x.slice(-2)));
+    for (let n = 0; n < 100; n++) {
+      const hit = seen.has(n), g = away[n];
+      if (g !== null && (gap === 0 ? g === 0 : g >= gap)) { total++; if (hit) hits++; }
+      if (hit) away[n] = 0; else if (g !== null) away[n]++;
+    }
+  }
+  return { total, hits };
+}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thống kê XSMB</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
 <div class="wrap">
@@ -13,7 +13,7 @@
   <p class="sub" id="updated">Đang tải dữ liệu…</p>
   <div class="notice" id="notice" hidden></div>
 
-  <nav id="nav" hidden><a href="#" data-page="main">Tổng hợp</a><a href="#giai7" data-page="g7">3 càng từ giải 7</a><a href="#cau-lo" data-page="cau">Cầu lô 2 số</a></nav>
+  <nav id="nav" hidden><a href="#" data-page="main">Tổng hợp</a><a href="#giai7" data-page="g7">3 càng từ giải 7</a><a href="#cau-lo" data-page="cau">Cầu lô 2 số</a><a href="#phan-tich" data-page="lo">Phân tích lô</a></nav>
 
   <main id="main" hidden>
     <div class="filters row">
@@ -146,9 +146,31 @@
       </section>
     </div>
   </main>
+
+  <main id="lo" hidden>
+    <form id="loForm" class="card">
+      <h2><label for="loInput">Nhập 1 hoặc 2 số lô</label></h2>
+      <p class="sub">Mỗi số 2 chữ số, gõ liền nhau. VD: 1658 là số 16 và 58.</p>
+      <input id="loInput" class="big-input" inputmode="numeric" autocomplete="off" placeholder="16 58">
+    </form>
+    <div id="loOut" hidden>
+      <section class="card">
+        <h2 id="loTitle"></h2>
+        <div class="tiles strong" id="loChance"></div>
+        <p class="sub">Mỗi kỳ có 27 giải, mỗi giải có 1/100 khả năng về một số cho trước, nên xác suất của mọi số từ 00 đến 99 bằng nhau ở mọi kỳ. Số lâu chưa ra hay vừa ra đều không làm thay đổi xác suất này.</p>
+        <div id="loAhead"></div>
+      </section>
+      <div class="grid" id="loEach"></div>
+      <section class="card" id="loPair">
+        <h2 id="loPairTitle"></h2>
+        <div id="loPairRows"></div>
+        <p class="sub note" id="loPairDates"></p>
+      </section>
+    </div>
+  </main>
   <footer>Số liệu mô tả các kỳ đã quay. Mỗi kỳ quay là ngẫu nhiên và độc lập, nên số lâu chưa ra không dễ ra hơn các số khác. Nguồn: xosoapi.online.</footer>
 </div>
 <div id="tip" hidden></div>
-<script type="module" src="assets/app.js?v=5"></script>
+<script type="module" src="assets/app.js?v=6"></script>
 </body>
 </html>
