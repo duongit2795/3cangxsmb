@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thống kê XSMB</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <div class="wrap">
   <header class="top"><h1 id="title">Thống kê XSMB</h1><a href="admin.php">Admin</a></header>
   <p class="sub" id="updated">Đang tải dữ liệu…</p>
   <div class="notice" id="notice" hidden></div>
+
+  <nav id="nav" hidden><a href="#">Tổng hợp</a><a href="#giai7">3 càng từ giải 7</a></nav>
 
   <main id="main" hidden>
     <div class="filters row">
@@ -77,9 +79,44 @@
       </section>
     </div>
   </main>
+
+  <main id="g7" hidden>
+    <div class="filters row">
+      <select id="g7Range" aria-label="Khoảng thống kê"></select>
+      <select id="g7Repeat" aria-label="Cách ghép số">
+        <option value="1">Cho lặp chữ số (VD: 011)</option>
+        <option value="0">3 chữ số khác nhau (VD: 012)</option>
+      </select>
+    </div>
+    <div class="grid">
+      <section class="card">
+        <h2>Bộ số cho kỳ tới</h2>
+        <p class="sub" id="g7NowNote"></p>
+        <div class="big" id="g7Digits"></div>
+        <details><summary id="g7ListTitle"></summary><p class="combos" id="g7List"></p></details>
+      </section>
+      <section class="card">
+        <h2>Theo số lượng chữ số</h2>
+        <p class="sub">Giải 7 có càng nhiều chữ số khác nhau thì ghép được càng nhiều bộ.</p>
+        <div class="scroll" tabindex="0"><table><thead><tr><th>Chữ số</th><th>Số bộ</th><th>Số kỳ</th><th>Ra</th><th>Tỷ lệ</th><th>Ngẫu nhiên</th></tr></thead><tbody id="g7Sizes"></tbody></table></div>
+      </section>
+      <section class="card wide">
+        <h2>Kết quả thống kê</h2>
+        <div class="tiles" id="g7Tiles"></div>
+        <p class="sub" id="g7TilesNote"></p>
+      </section>
+      <section class="card wide">
+        <div class="row between"><h2>Từng kỳ</h2>
+          <select id="g7Show" aria-label="Lọc kết quả"><option value="all">Tất cả</option><option value="hit">Chỉ kỳ ra</option><option value="miss">Chỉ kỳ không ra</option></select>
+        </div>
+        <p class="sub">Lấy chữ số ở giải 7, so với 3 số cuối (màu đỏ) của giải đặc biệt kỳ kế tiếp.</p>
+        <div class="scroll" tabindex="0"><table><thead><tr><th>Ngày giải 7</th><th>Giải 7</th><th>Chữ số</th><th>Số bộ</th><th>Kỳ kế tiếp</th><th>Giải ĐB</th><th>Kết quả</th></tr></thead><tbody id="g7Rows"></tbody></table></div>
+      </section>
+    </div>
+  </main>
   <footer>Số liệu mô tả các kỳ đã quay. Mỗi kỳ quay là ngẫu nhiên và độc lập, nên số lâu chưa ra không dễ ra hơn các số khác. Nguồn: xosoapi.online.</footer>
 </div>
 <div id="tip" hidden></div>
-<script type="module" src="assets/app.js"></script>
+<script type="module" src="assets/app.js?v=3"></script>
 </body>
 </html>

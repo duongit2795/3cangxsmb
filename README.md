@@ -22,3 +22,5 @@ Từ lần sau, bấm **Update từ GitHub** trong trang admin.
 - `data/results.json`, `data/config.json`: kết quả và cài đặt. `data/private.php`: mật khẩu đã băm và API key, không đưa lên GitHub.
 
 Quên mật khẩu: xóa `data/private.php` rồi mở lại `admin.php`.
+
+Khi sửa file trong `assets/`, tăng số `?v=` ở `index.html`, `admin.php` và các dòng `import`, vì aaPanel cho trình duyệt giữ file js/css cũ 12 giờ.

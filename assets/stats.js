@@ -44,3 +44,28 @@ export function digitCounts(draws, mode, range) {
 }
 
 export const fmtDate = iso => iso.split('-').reverse().join('/');
+
+/** Mọi bộ 3 số ghép từ các chữ số cho trước. repeat: một chữ số được dùng nhiều lần (VD: 011). */
+export function combos(digits, repeat) {
+  const out = [];
+  for (const a of digits) for (const b of digits) for (const c of digits) {
+    if (repeat || (a !== b && b !== c && a !== c)) out.push(a + b + c);
+  }
+  return out;
+}
+
+/**
+ * Lấy các chữ số trong giải 7 của mỗi kỳ, so với 3 càng giải đặc biệt của kỳ kế tiếp.
+ * Mới nhất trước. Dòng đầu có next = null vì chưa có kỳ kế tiếp.
+ */
+export function fromG7(draws, repeat) {
+  return draws.map((d, i) => {
+    const g7 = d.nums.slice(-4);
+    const digits = [...new Set(g7.join(''))].sort();
+    const n = digits.length;
+    const next = draws[i - 1] ?? null;
+    const target = next && next.nums[0].slice(-3);
+    const hit = !!next && [...target].every(c => digits.includes(c)) && (repeat || new Set(target).size === 3);
+    return { date: d.date, g7, digits, size: repeat ? n ** 3 : n * (n - 1) * (n - 2), next, target, hit };
+  });
+}

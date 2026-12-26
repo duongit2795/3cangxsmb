@@ -3,8 +3,8 @@
 // Tải toàn bộ code từ GitHub, sau đó tự xóa và chuyển sang admin.php để tạo mật khẩu.
 
 const INSTALL_ZIP = 'https://codeload.github.com/duongit2795/3cangxsmb/zip/HEAD';
-const INSTALL_FILES = '~^(index\.html|admin\.php|cron\.php|lib\.php|README\.md|assets/[A-Za-z0-9_-]+\.(js|css|svg|png)|data/(results|config)\.json)$~D';
-const INSTALL_REQUIRED = ['index.html', 'admin.php', 'cron.php', 'lib.php', 'assets/app.js', 'assets/admin.js', 'assets/stats.js', 'assets/style.css', 'data/results.json', 'data/config.json'];
+const INSTALL_FILES = '~^([a-z0-9-]+\.html|admin\.php|cron\.php|lib\.php|README\.md|assets/[A-Za-z0-9_-]+\.(js|css|svg|png)|data/(results|config)\.json)$~D';
+const INSTALL_REQUIRED = ['index.html', 'admin.php', 'cron.php', 'lib.php', 'assets/app.js', 'assets/admin.js', 'assets/stats.js', 'assets/dom.js', 'assets/g7.js', 'assets/style.css', 'data/results.json', 'data/config.json'];
 
 function install()
 {

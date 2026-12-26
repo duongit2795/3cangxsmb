@@ -1,17 +1,8 @@
-import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js';
+import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=3';
+import { $, el, row, num, nf, special } from './dom.js?v=3';
+import { initG7 } from './g7.js?v=3';
 
-const $ = id => document.getElementById(id);
 const RANGES = [30, 60, 100, 200, 365, 1000];
-const nf = new Intl.NumberFormat('vi-VN');
-
-/** Tạo phần tử; chuỗi luôn được chèn dạng văn bản. */
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-const row = (...cells) => el('tr', {}, ...cells.map(c => el('td', {}, c)));
-const num = n => el('span', { className: 'num' }, n);
 
 let draws = [], mode = '3cang', range = 100, index = 0;
 
@@ -61,16 +52,21 @@ async function init() {
   $('next').onclick = () => { index--; renderResult(); };
   $('lookup').oninput = renderLookup;
 
-  $('main').hidden = false;
+  initG7(draws);
+  const route = () => {
+    const g7 = location.hash === '#giai7';
+    $('main').hidden = g7;
+    $('g7').hidden = !g7;
+    for (const a of $('nav').children) a.toggleAttribute('aria-current', (a.hash === '#giai7') === g7);
+  };
+  onhashchange = () => { route(); scrollTo(0, 0); };
+  $('nav').hidden = false;
+  route();
   renderResult();
   renderStats();
 }
 
 const weekday = iso => ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(iso + 'T00:00:00Z').getUTCDay()];
-
-function special(n) {
-  return el('span', {}, n.slice(0, -3), el('span', { className: 'tail' }, n.slice(-3)));
-}
 
 function renderResult() {
   const { date, nums } = draws[index];
