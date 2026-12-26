@@ -5,16 +5,15 @@ Trang thống kê XSMB chạy bằng PHP (7.4 trở lên), dữ liệu từ [xos
 ## Cài trên aaPanel
 
 1. **Website > Add site**: thêm tên miền, chọn PHP 7.4 trở lên, không cần database.
-2. **Terminal**: chạy lệnh sau, thay `TENMIEN` bằng tên thư mục của site.
+2. **Files**: mở thư mục của site, chọn tải file từ URL (Remote download) và dán:
 
-   ```sh
-   cd /www/wwwroot/TENMIEN && curl -fsSL https://github.com/duongit2795/3cangxsmb/archive/HEAD.tar.gz | tar xz --strip-components=1 && chown -R www:www assets data *.php *.html . 2>/dev/null; ls
-   ```
+   `https://raw.githubusercontent.com/duongit2795/3cangxsmb/HEAD/install.php`
 
-3. Mở ngay `https://TENMIEN/admin.php` để tạo mật khẩu và nhập API key. Ai mở trước sẽ là người tạo mật khẩu.
+   Sau đó mở `https://TENMIEN/install.php` và bấm **Cài đặt**. File này tự xóa khi xong.
+3. Trang tự chuyển sang `admin.php`: tạo mật khẩu và nhập API key ngay. Ai mở trước sẽ là người tạo mật khẩu.
 4. **Cron**: thêm tác vụ Shell Script chạy mỗi tối, lệnh có sẵn trong trang admin.
 
-Lệnh ở bước 2 chỉ dùng cho lần cài đầu, vì nó ghi đè `data/`. Từ lần sau, bấm **Update từ GitHub** trong trang admin.
+Từ lần sau, bấm **Update từ GitHub** trong trang admin.
 
 ## Cấu trúc
 
