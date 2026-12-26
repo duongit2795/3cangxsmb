@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin XSMB</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap admin">
+  <header class="top"><h1>Admin</h1><a href="index.html">Xem thống kê</a></header>
+
+  <section class="card" id="login">
+    <h2>Đăng nhập bằng GitHub token</h2>
+    <form id="loginForm">
+      <div class="fields">
+        <label>Repository<input id="repo" required pattern="[\w.\-]+/[\w.\-]+" autocomplete="off"></label>
+        <label>Token<input id="token" type="password" required autocomplete="off" placeholder="github_pat_…"></label>
+        <label class="check"><input type="checkbox" id="remember"> Nhớ trên thiết bị này</label>
+      </div>
+      <button class="primary">Đăng nhập</button>
+      <p class="msg" id="loginMsg" role="status"></p>
+    </form>
+    <h3>Tạo token (làm một lần)</h3>
+    <ol>
+      <li>Mở <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">trang tạo fine-grained token</a>.</li>
+      <li>Repository access: chọn <b>Only select repositories</b> và chọn repo này.</li>
+      <li>Repository permissions: đặt <b>Actions</b> và <b>Contents</b> là <b>Read and write</b>.</li>
+      <li>Tạo token rồi dán vào ô trên. Token chỉ được gửi tới GitHub.</li>
+    </ol>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="card">
+      <div class="row between"><h2>Cập nhật dữ liệu</h2><button id="logout">Đăng xuất</button></div>
+      <p class="sub" id="dataInfo"></p>
+      <button class="primary update" id="update">Update</button>
+      <p class="msg" id="updateMsg" role="status"></p>
+      <p class="sub">GitHub cũng tự cập nhật mỗi ngày khoảng 18:43, 19:17 và 21:23.</p>
+    </section>
+
+    <section class="card">
+      <h2>Cài đặt trang</h2>
+      <form id="configForm">
+        <div class="fields">
+          <label>Tiêu đề<input name="title" required maxlength="80"></label>
+          <label>Thông báo đầu trang (để trống nếu không cần)<textarea name="notice" rows="2" maxlength="500"></textarea></label>
+          <div class="two">
+            <label>Loại thống kê mặc định<select name="defaultMode"></select></label>
+            <label>Số kỳ thống kê mặc định<input name="defaultRange" type="number" min="10" max="10000" required></label>
+          </div>
+          <label>Số ngày lịch sử cần lưu<input name="historyDays" type="number" min="30" max="10000" required></label>
+          <p class="sub" style="margin:0">Mỗi 100 ngày tốn 1 lượt gọi API khi tải lại lịch sử (gói miễn phí có 100 lượt/ngày). Tăng số này xong cần bấm Update.</p>
+          <div><h3>Các phần hiển thị</h3><div id="sections"></div></div>
+        </div>
+        <button class="primary">Lưu cài đặt</button>
+        <p class="msg" id="configMsg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Thiết lập GitHub (làm một lần)</h2>
+      <ol>
+        <li><a id="secretLink" target="_blank" rel="noopener">Thêm API key</a>: đặt tên secret là <code>XOSO_API_KEY</code>, giá trị là key từ xosoapi.online. Muốn đổi key cũng làm ở đây.</li>
+        <li><a id="pagesLink" target="_blank" rel="noopener">Bật GitHub Pages</a>: ở mục Source chọn <b>GitHub Actions</b>. <b id="pagesState"></b></li>
+      </ol>
+    </section>
+  </div>
+</div>
+<script type="module" src="assets/admin.js"></script>
+</body>
+</html>

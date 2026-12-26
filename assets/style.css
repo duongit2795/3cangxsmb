@@ -1,0 +1,99 @@
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --card: #fff; --ink: #191919; --ink2: #666; --line: #e7e7e7; --base: #c2c2c2;
+  --accent: #2370cd; --bar: #257de0; --db: #c22a2b; --good: #006c10; --soft: #edf4fd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --card: #191919; --ink: #efefef; --ink2: #9c9c9c; --line: #303030; --base: #474747;
+    --accent: #6aabf1; --bar: #338ced; --db: #ff8283; --good: #53c556; --soft: #1c2938;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 48px; }
+header.top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 24px 0 12px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0; }
+h2 { font-size: 17px; margin: 0; }
+h3 { font-size: 13px; margin: 0 0 8px; color: var(--ink2); font-weight: 600; }
+a { color: var(--accent); }
+.sub { color: var(--ink2); font-size: 13px; margin: 2px 0 12px; }
+.notice { background: var(--soft); padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; white-space: pre-line; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.wide { grid-column: 1 / -1; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.between { justify-content: space-between; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--base); background: var(--card); border-radius: 8px; padding: 7px 14px; min-height: 38px; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: #2370cd; border-color: #2370cd; color: #fff; font-weight: 600; }
+input:not([type=checkbox]), select, textarea { width: 100%; background: var(--card); border: 1px solid var(--base); border-radius: 8px; padding: 7px 10px; min-height: 38px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.filters { position: sticky; top: 0; z-index: 2; background: var(--page); padding: 10px 0; margin: 4px 0 6px; }
+.filters select, .row > select, .row > input { width: auto; }
+.seg { display: inline-flex; border: 1px solid var(--base); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 7px 12px; }
+.seg button[aria-pressed=true] { background: #2370cd; color: #fff; }
+.seg button:focus-visible { outline-offset: -3px; }
+
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+th { font-size: 12px; color: var(--ink2); font-weight: 600; }
+th:first-child, td:first-child { text-align: left; }
+.num { font-weight: 700; }
+.scroll td { white-space: nowrap; }
+.scroll { overflow: auto; max-height: 420px; }
+.scroll thead th { position: sticky; top: 0; background: var(--card); }
+
+.result td { text-align: center; padding: 7px 4px; }
+.result td:first-child { width: 44px; color: var(--ink2); font-size: 13px; text-align: left; }
+.result .nums { display: grid; gap: 4px; font-size: 18px; font-weight: 600; }
+.result .db { font-size: 32px; font-weight: 700; color: var(--db); line-height: 1.2; }
+.tail { color: var(--db); font-weight: 700; }
+.heads td { text-align: left; }
+
+.bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+.bars .col { display: flex; flex-direction: column; text-align: center; font-size: 12px; color: var(--ink2); }
+.bars .plot { height: 110px; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--base); }
+.bars .plot i { display: block; width: 70%; max-width: 24px; background: var(--bar); border-radius: 4px 4px 0 0; }
+.bars .col:hover i { filter: brightness(1.15); }
+.multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px; margin-top: 14px; }
+
+.matrix { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; margin-top: 12px; }
+.matrix button { border: 0; border-radius: 4px; padding: 5px 0; min-height: 44px; line-height: 1.15; }
+.matrix b { display: block; font-size: 15px; }
+.matrix span { font-size: 11px; }
+.big { font-size: 30px; font-weight: 700; line-height: 1.2; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 14px 0; }
+.tiles span { display: block; color: var(--ink2); font-size: 12px; }
+.tiles b { font-size: 20px; }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--ink); color: var(--card); padding: 5px 9px; border-radius: 6px; font-size: 13px; max-width: 240px; }
+footer { color: var(--ink2); font-size: 13px; margin-top: 28px; }
+
+.admin { max-width: 720px; }
+.admin .card { margin-bottom: 16px; }
+.admin label { display: block; font-weight: 600; font-size: 13px; }
+.admin label > input, .admin label > select, .admin label > textarea { margin-top: 4px; font-weight: 400; }
+.admin label.check { display: flex; gap: 8px; align-items: center; font-weight: 400; font-size: 15px; min-height: 32px; }
+.fields { display: grid; gap: 14px; margin: 14px 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.update { width: 100%; font-size: 18px; min-height: 54px; margin-top: 12px; }
+.msg { margin: 12px 0 0; min-height: 1.5em; }
+.msg.err { color: var(--db); }
+.msg.ok { color: var(--good); }
+ol { padding-left: 20px; margin: 10px 0 0; }
+li { margin-bottom: 8px; }
+code { background: var(--soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .grid, .two { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 14px; }
+  .filters button, .filters select { font-size: 14px; }
+  .result .nums { font-size: 16px; }
+}

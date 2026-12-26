@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thống kê XSMB</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><h1 id="title">Thống kê XSMB</h1><a href="admin.html">Admin</a></header>
+  <p class="sub" id="updated">Đang tải dữ liệu…</p>
+  <div class="notice" id="notice" hidden></div>
+
+  <main id="main" hidden>
+    <div class="filters row">
+      <div class="seg" id="modes" role="group" aria-label="Loại thống kê"></div>
+      <select id="range" aria-label="Khoảng thống kê"></select>
+    </div>
+
+    <div class="grid">
+      <section class="card" data-section="result">
+        <div class="row between">
+          <h2>Kết quả</h2>
+          <div class="row">
+            <button id="prev" aria-label="Kỳ trước">←</button>
+            <input type="date" id="date" aria-label="Ngày quay">
+            <button id="next" aria-label="Kỳ sau">→</button>
+          </div>
+        </div>
+        <p class="sub" id="resultNote" role="status"></p>
+        <table class="result"><tbody id="result"></tbody></table>
+      </section>
+
+      <section class="card" data-section="result">
+        <h2>Bảng lô tô</h2>
+        <p class="sub">2 số cuối của 27 giải, xếp theo đầu số. Màu đỏ là đuôi giải đặc biệt.</p>
+        <table class="heads"><thead><tr><th>Đầu</th><th style="text-align:left">Đuôi</th></tr></thead><tbody id="heads"></tbody></table>
+      </section>
+
+      <section class="card wide" data-section="lookup">
+        <h2>Tra cứu một số</h2>
+        <p class="sub" id="lookupNote"></p>
+        <input id="lookup" inputmode="numeric" autocomplete="off" aria-labelledby="lookupNote" style="max-width:160px">
+        <div id="lookupOut" aria-live="polite"></div>
+      </section>
+
+      <section class="card" data-section="gan">
+        <h2>Lâu chưa ra nhất</h2>
+        <p class="sub" id="ganNote"></p>
+        <div class="scroll" tabindex="0"><table><thead><tr><th>Số</th><th>Số kỳ chưa ra</th><th>Kỷ lục</th><th>Lần cuối</th></tr></thead><tbody id="gan"></tbody></table></div>
+      </section>
+
+      <section class="card" data-section="freq">
+        <h2>Ra nhiều nhất</h2>
+        <p class="sub" id="freqNote"></p>
+        <div class="scroll" tabindex="0"><table><thead><tr><th>Số</th><th>Số lần</th><th>Số kỳ chưa ra</th><th>Lần cuối</th></tr></thead><tbody id="freq"></tbody></table></div>
+      </section>
+
+      <section class="card wide" data-section="digits">
+        <h2>Tần suất từng chữ số</h2>
+        <p class="sub" id="digitsNote"></p>
+        <div class="multi" id="digits"></div>
+      </section>
+
+      <section class="card wide" data-section="matrix" id="matrixCard">
+        <h2>Bảng tần suất 00–99</h2>
+        <p class="sub" id="matrixNote"></p>
+        <div class="matrix" id="matrix"></div>
+      </section>
+
+      <section class="card wide" data-section="history">
+        <h2>Giải đặc biệt các kỳ gần đây</h2>
+        <p class="sub" id="historyNote"></p>
+        <div class="scroll" tabindex="0"><table><thead><tr><th>Ngày</th><th>Thứ</th><th>Giải ĐB</th><th>3 càng</th><th>Tổng 2 số cuối</th></tr></thead><tbody id="history"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <footer>Số liệu mô tả các kỳ đã quay. Mỗi kỳ quay là ngẫu nhiên và độc lập, nên số lâu chưa ra không dễ ra hơn các số khác. Nguồn: xosoapi.online.</footer>
+</div>
+<div id="tip" hidden></div>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

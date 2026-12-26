@@ -1,0 +1,8 @@
+{
+  "title": "Thống kê XSMB",
+  "notice": "",
+  "defaultMode": "3cang",
+  "defaultRange": 100,
+  "historyDays": 3650,
+  "sections": { "result": true, "lookup": true, "gan": true, "freq": true, "digits": true, "matrix": true, "history": true }
+}
