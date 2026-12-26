@@ -8,7 +8,7 @@ const PAGE_SIZE = 100;
 // mã giải => [số lượng, số chữ số]: tổng cộng 27 số mỗi kỳ
 const PRIZES = ['db' => [1, 5], 'g1' => [1, 5], 'g2' => [2, 5], 'g3' => [6, 5], 'g4' => [4, 4], 'g5' => [6, 4], 'g6' => [3, 3], 'g7' => [4, 2]];
 // Các file code mà nút Update được phép ghi. Thư mục data/ không bao giờ bị đụng tới.
-const CODE_REQUIRED = ['index.html', 'admin.php', 'cron.php', 'lib.php', 'assets/app.js', 'assets/admin.js', 'assets/stats.js', 'assets/dom.js', 'assets/g7.js', 'assets/style.css'];
+const CODE_REQUIRED = ['index.html', 'admin.php', 'cron.php', 'lib.php', 'assets/app.js', 'assets/admin.js', 'assets/stats.js', 'assets/dom.js', 'assets/g7.js', 'assets/cau.js', 'assets/style.css'];
 const CODE_PATTERN = '~^([a-z0-9-]+\.html|admin\.php|cron\.php|lib\.php|README\.md|assets/[A-Za-z0-9_-]+\.(js|css|svg|png))$~D';
 
 class HttpError extends RuntimeException {}

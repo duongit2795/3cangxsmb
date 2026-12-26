@@ -1,6 +1,7 @@
-import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=4';
-import { $, el, row, num, nf, special } from './dom.js?v=4';
-import { initG7 } from './g7.js?v=4';
+import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=5';
+import { $, el, row, num, nf, special } from './dom.js?v=5';
+import { initG7 } from './g7.js?v=5';
+import { initCau, showCau } from './cau.js?v=5';
 
 const RANGES = [30, 60, 100, 200, 365, 1000];
 
@@ -53,11 +54,15 @@ async function init() {
   $('lookup').oninput = renderLookup;
 
   initG7(draws);
+  initCau(draws);
   const route = () => {
-    const g7 = location.hash === '#giai7';
-    $('main').hidden = g7;
-    $('g7').hidden = !g7;
-    for (const a of $('nav').children) a.toggleAttribute('aria-current', (a.hash === '#giai7') === g7);
+    const links = [...$('nav').children];
+    const current = links.find(a => a.hash === location.hash) ?? links[0];
+    for (const a of links) {
+      a.toggleAttribute('aria-current', a === current);
+      $(a.dataset.page).hidden = a !== current;
+    }
+    if (current.dataset.page === 'cau') showCau();
   };
   onhashchange = () => { route(); scrollTo(0, 0); };
   $('nav').hidden = false;

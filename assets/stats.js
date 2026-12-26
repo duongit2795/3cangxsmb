@@ -69,3 +69,54 @@ export function fromG7(draws, repeat) {
     return { date: d.date, g7, digits, size: repeat ? n ** 3 : n * (n - 1) * (n - 2), next, target, hit };
   });
 }
+
+/** 107 vị trí chữ số trong bảng kết quả: number = thứ tự trong 27 số, digit = thứ tự chữ số trong số đó. */
+export const POSITIONS = (() => {
+  const lengths = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2];
+  const names = PRIZES.flatMap(([name, count]) => Array.from({ length: count }, (_, i) => (count > 1 ? `${name}.${i + 1}` : name)));
+  return lengths.flatMap((len, number) => Array.from({ length: len }, (_, digit) => ({ name: names[number], number, digit })));
+})();
+export const MAX_RUN = 10;
+
+/**
+ * Cầu lô: ghép chữ số ở vị trí a và b của một kỳ thành số 2 chữ số, "ra" nếu số đó có trong lô tô kỳ kế tiếp.
+ * both: tính cả số lộn (12 và 21).
+ * Trả về cầu đang chạy, và bảng kiểm chứng trong `range` kỳ gần nhất:
+ * byRun[k] = các lượt cầu đã chạy đúng k kỳ (nhóm cuối gồm từ MAX_RUN trở lên), kỳ kế tiếp ra bao nhiêu lần.
+ */
+export function bridges(draws, both, range) {
+  const n = POSITIONS.length;
+  const run = new Uint16Array(n * n);
+  const total = new Float64Array(MAX_RUN + 1), hits = new Float64Array(MAX_RUN + 1);
+  const digitsOf = d => Uint8Array.from(d.nums.join(''));
+  const start = Math.min(draws.length - 1, range + 60); // thêm 60 kỳ để chuỗi đầu khoảng được tính đủ
+  let digits = digitsOf(draws[start]);
+  for (let i = start - 1; i >= 0; i--) {
+    const seen = new Uint8Array(100);
+    for (const x of draws[i].nums) {
+      const two = x.slice(-2);
+      seen[+two] = 1;
+      if (both) seen[+(two[1] + two[0])] = 1;
+    }
+    for (let a = 0; a < n; a++) for (let b = both ? a + 1 : 0; b < n; b++) {
+      if (a === b) continue;
+      const p = a * n + b, hit = seen[digits[a] * 10 + digits[b]];
+      if (i < range) {
+        const k = Math.min(run[p], MAX_RUN);
+        total[k]++;
+        hits[k] += hit;
+      }
+      run[p] = hit ? run[p] + 1 : 0;
+    }
+    digits = digitsOf(draws[i]);
+  }
+  const running = [];
+  for (let p = 0; p < run.length; p++) if (run[p]) {
+    const a = Math.floor(p / n), b = p % n;
+    let pair = `${digits[a]}${digits[b]}`;
+    if (both && digits[a] > digits[b]) pair = pair[1] + pair[0];
+    running.push({ a, b, run: run[p], pair });
+  }
+  running.sort((x, y) => y.run - x.run || x.pair - y.pair);
+  return { running, byRun: Array.from(total, (t, k) => ({ total: t, hits: hits[k] })) };
+}

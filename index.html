@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thống kê XSMB</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <div class="wrap">
@@ -13,7 +13,7 @@
   <p class="sub" id="updated">Đang tải dữ liệu…</p>
   <div class="notice" id="notice" hidden></div>
 
-  <nav id="nav" hidden><a href="#">Tổng hợp</a><a href="#giai7">3 càng từ giải 7</a></nav>
+  <nav id="nav" hidden><a href="#" data-page="main">Tổng hợp</a><a href="#giai7" data-page="g7">3 càng từ giải 7</a><a href="#cau-lo" data-page="cau">Cầu lô 2 số</a></nav>
 
   <main id="main" hidden>
     <div class="filters row">
@@ -114,9 +114,41 @@
       </section>
     </div>
   </main>
+
+  <main id="cau" hidden>
+    <div class="filters row">
+      <select id="cauMin" aria-label="Độ dài cầu"></select>
+      <select id="cauBoth" aria-label="Cách tính số lộn">
+        <option value="0">Đúng thứ tự (12)</option>
+        <option value="1">Tính cả lộn (12 – 21)</option>
+      </select>
+    </div>
+    <div class="grid">
+      <section class="card">
+        <h2>Cầu đang chạy</h2>
+        <p class="sub" id="cauNote"></p>
+        <div class="scroll" tabindex="0"><table><thead><tr><th>Số kỳ tới</th><th>Đã ra</th><th>Vị trí 1</th><th>Vị trí 2</th></tr></thead><tbody id="cauList"></tbody></table></div>
+      </section>
+      <section class="card">
+        <h2>Gộp theo số</h2>
+        <p class="sub">Mỗi số có bao nhiêu cầu đang chạy cùng chỉ tới.</p>
+        <div class="scroll" tabindex="0"><table><thead><tr><th>Số</th><th>Số cầu</th><th>Cầu dài nhất</th></tr></thead><tbody id="cauNumbers"></tbody></table></div>
+      </section>
+      <section class="card wide" id="cauDetail">
+        <h2 id="cauDetailTitle"></h2>
+        <p class="sub" id="cauDetailNote"></p>
+        <div class="scroll" tabindex="0"><table><thead><tr><th>Ngày</th><th>Chữ số lấy ra</th><th>Số ghép</th><th>Kỳ sau</th></tr></thead><tbody id="cauDetailRows"></tbody></table></div>
+      </section>
+      <section class="card wide">
+        <div class="row between"><h2>Cầu chạy dài có dễ ra tiếp không?</h2><select id="cauRange" aria-label="Khoảng kiểm chứng"></select></div>
+        <p class="sub" id="cauCheckNote"></p>
+        <table><thead><tr><th>Cầu đã chạy</th><th>Số lượt</th><th>Kỳ sau ra</th><th>Tỷ lệ</th></tr></thead><tbody id="cauCheck"></tbody></table>
+      </section>
+    </div>
+  </main>
   <footer>Số liệu mô tả các kỳ đã quay. Mỗi kỳ quay là ngẫu nhiên và độc lập, nên số lâu chưa ra không dễ ra hơn các số khác. Nguồn: xosoapi.online.</footer>
 </div>
 <div id="tip" hidden></div>
-<script type="module" src="assets/app.js?v=4"></script>
+<script type="module" src="assets/app.js?v=5"></script>
 </body>
 </html>
