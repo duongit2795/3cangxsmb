@@ -1,6 +1,6 @@
 // Trang "3 càng từ giải 7".
-import { fromG7, combos, fmtDate } from './stats.js?v=3';
-import { $, el, row, num, nf, special } from './dom.js?v=3';
+import { fromG7, combos, fmtDate } from './stats.js?v=4';
+import { $, el, row, num, nf, special } from './dom.js?v=4';
 
 const pct = x => `${(x * 100).toFixed(1).replace('.', ',')}%`;
 const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
@@ -56,6 +56,7 @@ function render() {
   const show = $('g7Show').value;
   const shown = rows.filter(r => show === 'all' || r.hit === (show === 'hit'));
   $('g7Rows').replaceChildren(...shown.map(r => row(
-    fmtDate(r.date), r.g7.join(' '), num(r.digits.join('')), nf.format(r.size), fmtDate(r.next.date), special(r.next.nums[0]),
-    el('span', { className: r.hit ? 'hit' : 'miss' }, r.hit ? '✓ Ra' : 'Không'))));
+    fmtDate(r.date), r.g7.join(' '), special(r.next.nums[0]),
+    el('span', { className: r.hit ? 'hit' : 'miss' }, r.hit ? '✓ Ra' : 'Không'),
+    num(r.digits.join('')), nf.format(r.size), fmtDate(r.next.date))));
 }

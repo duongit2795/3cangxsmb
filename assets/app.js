@@ -1,6 +1,6 @@
-import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=3';
-import { $, el, row, num, nf, special } from './dom.js?v=3';
-import { initG7 } from './g7.js?v=3';
+import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=4';
+import { $, el, row, num, nf, special } from './dom.js?v=4';
+import { initG7 } from './g7.js?v=4';
 
 const RANGES = [30, 60, 100, 200, 365, 1000];
 
