@@ -31,7 +31,7 @@ async function init() {
   try { raw = await getJson('data/results.json'); } catch { raw = { draws: [] }; }
   draws = parse(raw);
   if (!draws.length) {
-    $('updated').textContent = 'Chưa có dữ liệu. Vào trang Admin và bấm Update.';
+    $('updated').textContent = 'Chưa có dữ liệu. Vào trang Admin và bấm Lấy kết quả mới.';
     return;
   }
   $('updated').textContent = `Kỳ mới nhất ${fmtDate(draws[0].date)}. Có ${nf.format(draws.length)} kỳ, từ ${fmtDate(draws.at(-1).date)}. Cập nhật lúc ${new Date(raw.updatedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}.`;
