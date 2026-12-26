@@ -1,6 +1,6 @@
 // Trang "Cầu lô 2 số".
-import { bridges, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=6';
-import { $, el, row, num, nf, pct } from './dom.js?v=6';
+import { bridges, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=7';
+import { $, el, row, num, nf, pct } from './dom.js?v=7';
 
 const LIMIT = 100;
 let draws = [], both = false, result = null, ready = false;

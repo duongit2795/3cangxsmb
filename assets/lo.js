@@ -1,6 +1,6 @@
 // Trang "Phân tích lô".
-import { analyse, afterGap, loTimes, LO_ONE, LO_ANY2, LO_BOTH, fmtDate } from './stats.js?v=6';
-import { $, el, row, num, nf, pct } from './dom.js?v=6';
+import { analyse, afterGap, loTimes, LO_ONE, LO_ANY2, LO_BOTH, fmtDate } from './stats.js?v=7';
+import { $, el, row, num, nf, pct } from './dom.js?v=7';
 
 let draws = [];
 
@@ -38,7 +38,7 @@ function render() {
     : [tile(`Số ${a} ra`, pct(LO_ONE)), tile('Không ra', pct(1 - LO_ONE))]));
 
   const within = (p, n) => pct(1 - (1 - p) ** n);
-  $('loAhead').replaceChildren(table(['Trong', ...(b ? ['Riêng từng số', 'Ít nhất một số', 'Cả hai cùng kỳ'] : [`Số ${a} ra`])],
+  $('loAhead').replaceChildren(table(['Trong', ...(b ? ['Từng số', 'Ít nhất một số', 'Cùng ra'] : [`Số ${a} ra`])],
     [1, 2, 3, 5, 7, 10].map(n => row(`${n} kỳ tới`, ...(b ? [within(LO_ONE, n), within(LO_ANY2, n), within(LO_BOTH, n)] : [within(LO_ONE, n)])))));
 
   $('loEach').replaceChildren(...nums.map((n, i) => {
