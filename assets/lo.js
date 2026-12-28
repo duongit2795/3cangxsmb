@@ -1,6 +1,6 @@
 // Trang "Phân tích lô".
-import { analyse, afterGap, loTimes, LO_ONE, LO_ANY2, LO_BOTH, fmtDate } from './stats.js?v=10';
-import { $, el, row, num, nf, pct } from './dom.js?v=10';
+import { analyse, afterGap, loTimes, LO_ONE, LO_ANY2, LO_BOTH, fmtDate } from './stats.js?v=11';
+import { $, el, row, num, nf, pct } from './dom.js?v=11';
 
 let draws = [];
 

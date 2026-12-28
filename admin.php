@@ -132,7 +132,7 @@ if ($isAdmin) {
   <meta name="csrf" content="<?= h($_SESSION['csrf']) ?>">
   <title>Admin XSMB</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/style.css?v=10">
+  <link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body>
 <div class="wrap admin">
@@ -221,6 +221,6 @@ if ($isAdmin) {
   </section>
 <?php endif ?>
 </div>
-<script type="module" src="assets/admin.js?v=10"></script>
+<script type="module" src="assets/admin.js?v=11"></script>
 </body>
 </html>
