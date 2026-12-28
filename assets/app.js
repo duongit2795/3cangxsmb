@@ -1,8 +1,8 @@
-import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=8';
-import { $, el, row, num, nf, special } from './dom.js?v=8';
-import { initG7 } from './g7.js?v=8';
-import { initCau, showCau } from './cau.js?v=8';
-import { initLo } from './lo.js?v=8';
+import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=9';
+import { $, el, row, num, nf, special } from './dom.js?v=9';
+import { initG7 } from './g7.js?v=9';
+import { initCau, showCau } from './cau.js?v=9';
+import { initLo } from './lo.js?v=9';
 
 const RANGES = [30, 60, 100, 200, 365, 1000];
 
@@ -62,9 +62,9 @@ async function init() {
     const current = links.find(a => a.hash === location.hash) ?? links[0];
     for (const a of links) {
       a.toggleAttribute('aria-current', a === current);
-      $(a.dataset.page).hidden = a !== current;
+      $(a.dataset.page).hidden = a.dataset.page !== current.dataset.page;
     }
-    if (current.dataset.page === 'cau') showCau();
+    if (current.dataset.page === 'cau') showCau(+current.dataset.size);
   };
   onhashchange = () => { route(); scrollTo(0, 0); };
   $('nav').hidden = false;

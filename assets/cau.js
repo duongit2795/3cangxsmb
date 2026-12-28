@@ -1,6 +1,6 @@
 // Trang "Cầu lô" (2 số và 3 số).
-import { bridges, loTails, sortDigits, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=8';
-import { $, el, row, num, nf } from './dom.js?v=8';
+import { bridges, loTails, sortDigits, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=9';
+import { $, el, row, num, nf } from './dom.js?v=9';
 
 const LIMIT = 100;
 // few: số lượt tối thiểu để tỷ lệ ở bảng kiểm chứng có ý nghĩa.
@@ -8,7 +8,7 @@ const SIZES = {
   2: { min: 4, any: 'Tính cả lộn (12 – 21)', few: 100, desc: '2 số cuối của cả 27 giải' },
   3: { min: 3, any: 'Tính cả đảo (123, 321…)', few: 1000, desc: '3 số cuối của 23 giải, từ ĐB đến G6 (giải 7 chỉ có 2 chữ số)' },
 };
-let draws = [], size = 2, any = false, result = null, ready = false, timer = 0;
+let draws = [], size = 0, any = false, result = null, timer = 0;
 
 const pct = x => `${(x * 100).toFixed(size - 1).replace('.', ',')}%`;
 
@@ -20,17 +20,12 @@ export function initCau(allDraws) {
   $('cauMin').append(...Array.from({ length: MAX_RUN }, (_, i) => el('option', { value: i + 1 }, `Chạy từ ${i + 1} kỳ`)));
   $('cauRange').onchange = $('cauAny').onchange = compute;
   $('cauMin').onchange = () => result && renderList();
-  for (const b of $('cauSize').children) b.onclick = () => setSize(+b.dataset.size);
 }
 
-/** Tính khi mở trang lần đầu, để không làm chậm trang Tổng hợp. */
-export function showCau() {
-  if (!ready) { ready = true; setSize(size); }
-}
-
-function setSize(n) {
+/** Mở trang cầu lô `n` số. Chỉ tính khi cần, để không làm chậm trang Tổng hợp. */
+export function showCau(n) {
+  if (n === size) return;
   size = n;
-  for (const b of $('cauSize').children) b.setAttribute('aria-pressed', +b.dataset.size === n);
   $('cauAny').options[1].textContent = SIZES[n].any;
   $('cauMin').value = SIZES[n].min;
   compute();

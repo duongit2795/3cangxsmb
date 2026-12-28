@@ -1,6 +1,6 @@
 // Trang "3 càng từ giải 7".
-import { fromG7, combos, fmtDate } from './stats.js?v=8';
-import { $, el, row, num, nf, pct, special } from './dom.js?v=8';
+import { fromG7, combos, fmtDate } from './stats.js?v=9';
+import { $, el, row, num, nf, pct, special } from './dom.js?v=9';
 
 const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
 let draws = [];
