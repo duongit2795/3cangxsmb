@@ -1,12 +1,13 @@
-// Trang "Cầu lô" (2 số và 3 số).
-import { bridges, loTails, sortDigits, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=9';
-import { $, el, row, num, nf } from './dom.js?v=9';
+// Trang "Cầu lô" (2, 3 và 4 số).
+import { bridges, loTails, sortDigits, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=10';
+import { $, el, row, num, nf } from './dom.js?v=10';
 
 const LIMIT = 100;
 // few: số lượt tối thiểu để tỷ lệ ở bảng kiểm chứng có ý nghĩa.
 const SIZES = {
   2: { min: 4, any: 'Tính cả lộn (12 – 21)', few: 100, desc: '2 số cuối của cả 27 giải' },
   3: { min: 3, any: 'Tính cả đảo (123, 321…)', few: 1000, desc: '3 số cuối của 23 giải, từ ĐB đến G6 (giải 7 chỉ có 2 chữ số)' },
+  4: { min: 2, any: 'Tính cả đảo (1234, 4321…)', few: 10000, desc: '4 số cuối của 20 giải, từ ĐB đến G5 (giải 6 và 7 không đủ 4 chữ số)' },
 };
 let draws = [], size = 0, any = false, result = null, timer = 0;
 
@@ -14,10 +15,7 @@ const pct = x => `${(x * 100).toFixed(size - 1).replace('.', ',')}%`;
 
 export function initCau(allDraws) {
   draws = allDraws;
-  const ranges = [100, 365, 1000].filter(r => r < draws.length - 1);
-  $('cauRange').append(...ranges.map(r => el('option', { value: r }, `${nf.format(r)} kỳ gần nhất`)), el('option', { value: draws.length - 1 }, 'Toàn bộ dữ liệu'));
-  $('cauRange').value = ranges.includes(365) ? 365 : draws.length - 1;
-  $('cauMin').append(...Array.from({ length: MAX_RUN }, (_, i) => el('option', { value: i + 1 }, `Chạy từ ${i + 1} kỳ`)));
+  $('cauMin').append(...Array.from({ length: MAX_RUN - 1 }, (_, i) => el('option', { value: i + 2 }, `Chạy từ ${i + 2} kỳ`)));
   $('cauRange').onchange = $('cauAny').onchange = compute;
   $('cauMin').onchange = () => result && renderList();
 }
@@ -28,6 +26,12 @@ export function showCau(n) {
   size = n;
   $('cauAny').options[1].textContent = SIZES[n].any;
   $('cauMin').value = SIZES[n].min;
+  // Lô 4 số tính nặng nên giới hạn khoảng kiểm chứng.
+  const all = draws.length - 1;
+  const ranges = (n === 4 ? [50, 100, 365] : [100, 365, 1000]).filter(r => r < all);
+  $('cauRange').replaceChildren(...ranges.map(r => el('option', { value: r }, `${nf.format(r)} kỳ gần nhất`)),
+    ...(n === 4 && ranges.length === 3 ? [] : [el('option', { value: all }, 'Toàn bộ dữ liệu')]));
+  $('cauRange').value = ranges[1] ?? all;
   compute();
 }
 

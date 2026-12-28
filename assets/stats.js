@@ -78,7 +78,7 @@ export const POSITIONS = (() => {
 })();
 export const MAX_RUN = 10;
 
-/** Các số lô `size` chữ số của một kỳ. Lô 3 số không tính giải 7 vì giải 7 chỉ có 2 chữ số. */
+/** Các số lô `size` chữ số của một kỳ. Giải không đủ chữ số thì không tính. */
 export const loTails = (draw, size) => draw.nums.filter(x => x.length >= size).map(x => x.slice(-size));
 export const sortDigits = s => [...s].sort().join('');
 
@@ -90,58 +90,76 @@ function permutations(s) {
 /**
  * Cầu lô: ghép chữ số ở `size` vị trí khác nhau của một kỳ thành một số, "ra" nếu số đó có trong lô kỳ kế tiếp.
  * any: tính cả các cách đảo chữ số (12 và 21), khi đó thứ tự vị trí không quan trọng.
- * Trả về cầu đang chạy, và bảng kiểm chứng trong `range` kỳ gần nhất:
+ * Trả về cầu đang chạy (từ 2 kỳ trở lên), và bảng kiểm chứng trong `range` kỳ gần nhất:
  * byRun[k] = các lượt cầu đã chạy đúng k kỳ (nhóm cuối gồm từ MAX_RUN trở lên), kỳ kế tiếp ra bao nhiêu lần.
  *
- * Lô 3 số có 1,19 triệu cầu, nên mỗi kỳ chỉ duyệt các cầu ra trúng: với từng số vừa ra, tìm các vị trí mang chữ số của nó.
+ * Lô 4 số có 124 triệu cầu, nên mỗi kỳ chỉ duyệt các cầu ra trúng: với từng số vừa ra, tìm các vị trí mang chữ số
+ * của nó. Bảng bit nhớ cầu nào trúng kỳ trước; độ dài chỉ lưu cho số ít cầu đã chạy từ 2 kỳ.
  */
 export function bridges(draws, size, any, range) {
   const n = POSITIONS.length;
   let count = 1; // tổng số cầu
-  for (let i = 0; i < size; i++) count *= n - i;
-  if (any) count /= size === 3 ? 6 : 2;
+  for (let i = 0; i < size; i++) count = (count * (n - i)) / (any ? i + 1 : 1);
 
-  const run = new Uint16Array(n ** size); // chỉ đúng khi lastHit là kỳ ngay trước
-  const lastHit = new Int32Array(n ** size).fill(-1);
   const total = Array(MAX_RUN + 1).fill(0), hits = Array(MAX_RUN + 1).fill(0);
-  let alive = Array(MAX_RUN + 1).fill(0); // số cầu đang chạy, theo độ dài
-  let hitList = [];
-  const start = Math.min(draws.length - 1, range + 60); // thêm 60 kỳ để chuỗi đầu khoảng được tính đủ
+  const wasHit = new Uint8Array(Math.ceil(n ** size / 8));
+  let previous = [], current = [];
+  let runs = new Map(), nextRuns = new Map(); // cầu đã chạy từ 2 kỳ => độ dài
+  let alive = Array(MAX_RUN + 1).fill(0), next; // số cầu đang chạy, theo độ dài
+  let where, counted;
+  const at = Array(size);
 
+  const walk = (target, depth, base) => {
+    const list = where[target[depth]];
+    for (let j = 0; j < list.length; j++) {
+      const p = list[j];
+      if (any) { if (depth && p <= at[depth - 1]) continue; }
+      else {
+        let used = false;
+        for (let k = 0; k < depth; k++) if (at[k] === p) used = true;
+        if (used) continue;
+      }
+      const id = base * n + p;
+      if (depth < size - 1) { at[depth] = p; walk(target, depth + 1, id); continue; }
+      current.push(id);
+      let before = 0;
+      if (wasHit[id >> 3] & (1 << (id & 7))) {
+        before = runs.get(id) ?? 1;
+        nextRuns.set(id, before + 1);
+      }
+      if (counted) hits[Math.min(before, MAX_RUN)]++;
+      next[Math.min(before + 1, MAX_RUN)]++;
+    }
+  };
+
+  // Tính lùi thêm vài kỳ để chuỗi ở đầu khoảng được tính đủ; cầu càng nhiều số thì càng hiếm khi chạy dài.
+  const start = Math.min(draws.length - 1, range + (size === 4 ? 15 : 60));
   for (let i = start - 1; i >= 0; i--) {
-    const where = Array.from({ length: 10 }, () => []);
+    where = Array.from({ length: 10 }, () => []);
     [...draws[i + 1].nums.join('')].forEach((c, p) => where[c].push(p));
-    const targets = new Set(any ? loTails(draws[i], size).flatMap(permutations) : loTails(draws[i], size));
-    const counted = i < range, next = Array(MAX_RUN + 1).fill(0);
+    const tails = loTails(draws[i], size);
+    counted = i < range;
     if (counted) {
       total[0] += count;
       for (let k = 1; k <= MAX_RUN; k++) { total[k] += alive[k]; total[0] -= alive[k]; }
     }
-    hitList = [];
-    const hit = p => {
-      const before = lastHit[p] === i + 1 ? run[p] : 0;
-      if (counted) hits[Math.min(before, MAX_RUN)]++;
-      run[p] = before + 1;
-      lastHit[p] = i;
-      next[Math.min(before + 1, MAX_RUN)]++;
-      if (i === 0) hitList.push(p);
-    };
-    for (const t of targets) {
-      for (const a of where[t[0]]) for (const b of where[t[1]]) {
-        if (any ? b <= a : b === a) continue;
-        if (size === 2) { hit(a * n + b); continue; }
-        for (const c of where[t[2]]) if (any ? c > b : c !== a && c !== b) hit((a * n + b) * n + c);
-      }
-    }
+    next = Array(MAX_RUN + 1).fill(0);
+    for (const t of new Set(any ? tails.flatMap(permutations) : tails)) walk([...t].map(Number), 0, 0);
+    for (const id of previous) wasHit[id >> 3] = 0;
+    for (const id of current) wasHit[id >> 3] |= 1 << (id & 7);
+    [previous, current] = [current, previous];
+    current.length = 0;
+    [runs, nextRuns] = [nextRuns, runs];
+    nextRuns.clear();
     alive = next;
   }
 
   const digits = draws[0].nums.join('');
-  const running = hitList.map(p => {
-    const at = [];
-    for (let i = 0, rest = p; i < size; i++, rest = Math.floor(rest / n)) at.unshift(rest % n);
-    const number = at.map(x => digits[x]).join('');
-    return { at, run: run[p], number: any ? sortDigits(number) : number };
+  const running = [...runs].map(([id, run]) => {
+    const places = [];
+    for (let i = 0, rest = id; i < size; i++, rest = Math.floor(rest / n)) places.unshift(rest % n);
+    const number = places.map(x => digits[x]).join('');
+    return { at: places, run, number: any ? sortDigits(number) : number };
   }).sort((x, y) => y.run - x.run || x.number - y.number);
   return { running, byRun: total.map((t, k) => ({ total: t, hits: hits[k] })) };
 }
