@@ -1,84 +1,111 @@
-// Trang "Cầu lô 2 số".
-import { bridges, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=7';
-import { $, el, row, num, nf, pct } from './dom.js?v=7';
+// Trang "Cầu lô" (2 số và 3 số).
+import { bridges, loTails, sortDigits, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=8';
+import { $, el, row, num, nf } from './dom.js?v=8';
 
 const LIMIT = 100;
-let draws = [], both = false, result = null, ready = false;
+// few: số lượt tối thiểu để tỷ lệ ở bảng kiểm chứng có ý nghĩa.
+const SIZES = {
+  2: { min: 4, any: 'Tính cả lộn (12 – 21)', few: 100, desc: '2 số cuối của cả 27 giải' },
+  3: { min: 3, any: 'Tính cả đảo (123, 321…)', few: 1000, desc: '3 số cuối của 23 giải, từ ĐB đến G6 (giải 7 chỉ có 2 chữ số)' },
+};
+let draws = [], size = 2, any = false, result = null, ready = false, timer = 0;
+
+const pct = x => `${(x * 100).toFixed(size - 1).replace('.', ',')}%`;
 
 export function initCau(allDraws) {
   draws = allDraws;
   const ranges = [100, 365, 1000].filter(r => r < draws.length - 1);
   $('cauRange').append(...ranges.map(r => el('option', { value: r }, `${nf.format(r)} kỳ gần nhất`)), el('option', { value: draws.length - 1 }, 'Toàn bộ dữ liệu'));
   $('cauRange').value = ranges.includes(365) ? 365 : draws.length - 1;
-  $('cauMin').append(...Array.from({ length: MAX_RUN - 1 }, (_, i) => el('option', { value: i + 2 }, `Chạy từ ${i + 2} kỳ`)));
-  $('cauMin').value = 4;
-  $('cauRange').onchange = $('cauBoth').onchange = compute;
-  $('cauMin').onchange = renderList;
+  $('cauMin').append(...Array.from({ length: MAX_RUN }, (_, i) => el('option', { value: i + 1 }, `Chạy từ ${i + 1} kỳ`)));
+  $('cauRange').onchange = $('cauAny').onchange = compute;
+  $('cauMin').onchange = () => result && renderList();
+  for (const b of $('cauSize').children) b.onclick = () => setSize(+b.dataset.size);
 }
 
 /** Tính khi mở trang lần đầu, để không làm chậm trang Tổng hợp. */
 export function showCau() {
-  if (!ready) { ready = true; compute(); }
+  if (!ready) { ready = true; setSize(size); }
+}
+
+function setSize(n) {
+  size = n;
+  for (const b of $('cauSize').children) b.setAttribute('aria-pressed', +b.dataset.size === n);
+  $('cauAny').options[1].textContent = SIZES[n].any;
+  $('cauMin').value = SIZES[n].min;
+  compute();
 }
 
 function compute() {
-  both = $('cauBoth').value === '1';
-  result = bridges(draws, both, +$('cauRange').value);
-  renderList();
-  renderCheck();
+  any = $('cauAny').value === '1';
+  $('cauNote').textContent = $('cauCheckNote').textContent = 'Đang tính…';
+  // Nhường một nhịp để trình duyệt kịp hiện chữ "Đang tính"; bấm liên tiếp thì chỉ tính lần cuối.
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    result = bridges(draws, size, any, +$('cauRange').value);
+    renderList();
+    renderCheck();
+  }, 30);
 }
 
-const label = pair => (both && pair[0] !== pair[1] ? `${pair} – ${pair[1]}${pair[0]}` : pair);
-const place = p => `${POSITIONS[p].name} chữ số ${POSITIONS[p].digit + 1}`;
+function label(number) {
+  if (!any || new Set(number).size === 1) return number;
+  return size === 2 ? `${number} – ${number[1]}${number[0]}` : `${number} đảo`;
+}
+const place = p => `${POSITIONS[p].name} (${POSITIONS[p].digit + 1})`;
 
 function renderList() {
   const min = +$('cauMin').value;
   const list = result.running.filter(c => c.run >= min);
-  $('cauNote').textContent = `Tính tới kỳ ${fmtDate(draws[0].date)}. Có ${nf.format(list.length)} cầu đã ra liên tiếp từ ${min} kỳ trở lên.${list.length > LIMIT ? ` Hiển thị ${LIMIT} cầu dài nhất.` : ''} Bấm vào số để xem chi tiết.`;
+  $('cauNote').textContent = `${SIZES[size].desc}, tính tới kỳ ${fmtDate(draws[0].date)}. `
+    + (list.length
+      ? `Có ${nf.format(list.length)} cầu đã ra liên tiếp từ ${min} kỳ trở lên.${list.length > LIMIT ? ` Hiển thị ${LIMIT} cầu dài nhất.` : ''} Bấm vào số để xem chi tiết. VD: G3.2 (5) là chữ số thứ 5 của số thứ 2 ở giải 3.`
+      : `Không có cầu nào đã ra liên tiếp từ ${min} kỳ trở lên. Chọn số kỳ nhỏ hơn.`);
   $('cauList').replaceChildren(...list.slice(0, LIMIT).map(c => row(
     el('button', { className: 'link', onclick: () => {
       renderDetail(c);
       $('cauDetail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } }, label(c.pair)), `${c.run} kỳ`, place(c.a), place(c.b))));
+    } }, label(c.number)), `${c.run} kỳ`, c.at.map(place).join(' + '))));
 
   const groups = new Map();
   for (const c of list) {
-    const g = groups.get(c.pair) ?? { pair: c.pair, count: 0, max: 0 };
+    const g = groups.get(c.number) ?? { number: c.number, count: 0, max: 0 };
     g.count++;
     g.max = Math.max(g.max, c.run);
-    groups.set(c.pair, g);
+    groups.set(c.number, g);
   }
-  $('cauNumbers').replaceChildren(...[...groups.values()].sort((x, y) => y.count - x.count || y.max - x.max || x.pair - y.pair)
-    .map(g => row(num(label(g.pair)), nf.format(g.count), `${g.max} kỳ`)));
+  $('cauNumbers').replaceChildren(...[...groups.values()].sort((x, y) => y.count - x.count || y.max - x.max || x.number - y.number)
+    .slice(0, LIMIT).map(g => row(num(label(g.number)), nf.format(g.count), `${g.max} kỳ`)));
   if (list.length) renderDetail(list[0]);
   $('cauDetail').hidden = !list.length;
 }
 
-/** Số gốc với chữ số thuộc cầu được tô đỏ. */
-function source(draw, a, b) {
-  const [pa, pb] = [POSITIONS[a], POSITIONS[b]];
-  const mark = (p, picked) => el('span', {}, ...[...draw.nums[p.number]].map((c, i) => (picked.includes(i) ? el('span', { className: 'tail' }, c) : c)));
-  if (pa.number === pb.number) return mark(pa, [pa.digit, pb.digit]);
-  return el('span', {}, mark(pa, [pa.digit]), ' + ', mark(pb, [pb.digit]));
+/** Các số gốc, chữ số thuộc cầu được tô đỏ. */
+function source(draw, at) {
+  const numbers = [...new Set(at.map(p => POSITIONS[p].number))];
+  return el('span', {}, ...numbers.flatMap((n, i) => {
+    const picked = at.filter(p => POSITIONS[p].number === n).map(p => POSITIONS[p].digit);
+    const marked = [...draw.nums[n]].map((c, k) => (picked.includes(k) ? el('span', { className: 'tail' }, c) : c));
+    return i ? [' + ', ...marked] : marked;
+  }));
 }
 
-function renderDetail({ a, b, run, pair }) {
-  $('cauDetailTitle').textContent = `Chi tiết cầu ${label(pair)}`;
-  $('cauDetailNote').textContent = `Ghép ${place(a)} với ${place(b)}. Đã ra ${run} kỳ liên tiếp.`;
-  $('cauDetailRows').replaceChildren(...draws.slice(0, Math.min(run + 6, draws.length)).map((d, i) => {
-    const digit = p => d.nums[POSITIONS[p].number][POSITIONS[p].digit];
-    const two = digit(a) + digit(b), next = draws[i - 1];
-    const tails = next?.nums.map(x => x.slice(-2)) ?? [];
-    const times = tails.filter(t => t === two || (both && t === two[1] + two[0])).length;
-    return row(fmtDate(d.date), source(d, a, b), num(label(two)),
-      next ? el('span', { className: times ? 'hit' : 'miss' }, times ? `✓ Ra${times > 1 ? ` ${times} lần` : ''}` : 'Không') : 'Chờ kỳ tới');
+function renderDetail({ at, run, number }) {
+  $('cauDetailTitle').textContent = `Chi tiết cầu ${label(number)}`;
+  $('cauDetailNote').textContent = `Ghép ${at.map(p => `${POSITIONS[p].name} chữ số ${POSITIONS[p].digit + 1}`).join(', ')}. Đã ra ${run} kỳ liên tiếp.`;
+  $('cauDetailRows').replaceChildren(...draws.slice(0, run + 6).map((d, i) => {
+    const made = at.map(p => d.nums[POSITIONS[p].number][POSITIONS[p].digit]).join('');
+    const next = draws[i - 1];
+    const times = next ? loTails(next, size).filter(t => (any ? sortDigits(t) === sortDigits(made) : t === made)).length : 0;
+    return row(fmtDate(d.date), num(any ? label(sortDigits(made)) : made),
+      next ? el('span', { className: times ? 'hit' : 'miss' }, times ? `✓ Ra${times > 1 ? ` ${times} lần` : ''}` : 'Không') : 'Chờ', source(d, at));
   }));
 }
 
 function renderCheck() {
   const { byRun } = result;
   const total = byRun.reduce((s, r) => s + r.total, 0), hits = byRun.reduce((s, r) => s + r.hits, 0);
-  $('cauCheckNote').textContent = `Trong ${nf.format(+$('cauRange').value)} kỳ gần nhất, xét mọi cặp vị trí. Nếu cầu chạy dài thực sự dễ ra tiếp thì tỷ lệ phải tăng dần theo số kỳ đã chạy. Mức chung của mọi cầu là ${pct(hits / total)}. Nhóm dưới 100 lượt quá ít để kết luận.`;
-  $('cauCheck').replaceChildren(...byRun.map((r, k) => row(
-    k === 0 ? 'Vừa gãy' : k === MAX_RUN ? `Từ ${k} kỳ` : `${k} kỳ`, nf.format(r.total), nf.format(r.hits), num(r.total ? pct(r.hits / r.total) : '–'))));
+  $('cauCheckNote').textContent = `Trong ${nf.format(+$('cauRange').value)} kỳ gần nhất, xét mọi cách ghép ${size} vị trí. Nếu cầu chạy dài thực sự dễ ra tiếp thì tỷ lệ phải tăng dần theo số kỳ đã chạy. Mức chung của mọi cầu là ${pct(hits / total)}. Nhóm dưới ${nf.format(SIZES[size].few)} lượt quá ít để kết luận.`;
+  $('cauCheck').replaceChildren(...byRun.map((r, k) => [r, k]).filter(([r]) => r.total).map(([r, k]) => row(
+    k === 0 ? 'Không chạy' : k === MAX_RUN ? `Từ ${k} kỳ` : `${k} kỳ`, nf.format(r.total), nf.format(r.hits), num(pct(r.hits / r.total)))));
 }

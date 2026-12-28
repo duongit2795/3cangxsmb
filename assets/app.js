@@ -1,8 +1,8 @@
-import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=7';
-import { $, el, row, num, nf, special } from './dom.js?v=7';
-import { initG7 } from './g7.js?v=7';
-import { initCau, showCau } from './cau.js?v=7';
-import { initLo } from './lo.js?v=7';
+import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=8';
+import { $, el, row, num, nf, special } from './dom.js?v=8';
+import { initG7 } from './g7.js?v=8';
+import { initCau, showCau } from './cau.js?v=8';
+import { initLo } from './lo.js?v=8';
 
 const RANGES = [30, 60, 100, 200, 365, 1000];
 

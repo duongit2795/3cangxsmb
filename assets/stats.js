@@ -78,47 +78,72 @@ export const POSITIONS = (() => {
 })();
 export const MAX_RUN = 10;
 
+/** Các số lô `size` chữ số của một kỳ. Lô 3 số không tính giải 7 vì giải 7 chỉ có 2 chữ số. */
+export const loTails = (draw, size) => draw.nums.filter(x => x.length >= size).map(x => x.slice(-size));
+export const sortDigits = s => [...s].sort().join('');
+
+function permutations(s) {
+  if (s.length < 2) return [s];
+  return [...s].flatMap((c, i) => permutations(s.slice(0, i) + s.slice(i + 1)).map(rest => c + rest));
+}
+
 /**
- * Cầu lô: ghép chữ số ở vị trí a và b của một kỳ thành số 2 chữ số, "ra" nếu số đó có trong lô tô kỳ kế tiếp.
- * both: tính cả số lộn (12 và 21).
+ * Cầu lô: ghép chữ số ở `size` vị trí khác nhau của một kỳ thành một số, "ra" nếu số đó có trong lô kỳ kế tiếp.
+ * any: tính cả các cách đảo chữ số (12 và 21), khi đó thứ tự vị trí không quan trọng.
  * Trả về cầu đang chạy, và bảng kiểm chứng trong `range` kỳ gần nhất:
  * byRun[k] = các lượt cầu đã chạy đúng k kỳ (nhóm cuối gồm từ MAX_RUN trở lên), kỳ kế tiếp ra bao nhiêu lần.
+ *
+ * Lô 3 số có 1,19 triệu cầu, nên mỗi kỳ chỉ duyệt các cầu ra trúng: với từng số vừa ra, tìm các vị trí mang chữ số của nó.
  */
-export function bridges(draws, both, range) {
+export function bridges(draws, size, any, range) {
   const n = POSITIONS.length;
-  const run = new Uint16Array(n * n);
-  const total = new Float64Array(MAX_RUN + 1), hits = new Float64Array(MAX_RUN + 1);
-  const digitsOf = d => Uint8Array.from(d.nums.join(''));
+  let count = 1; // tổng số cầu
+  for (let i = 0; i < size; i++) count *= n - i;
+  if (any) count /= size === 3 ? 6 : 2;
+
+  const run = new Uint16Array(n ** size); // chỉ đúng khi lastHit là kỳ ngay trước
+  const lastHit = new Int32Array(n ** size).fill(-1);
+  const total = Array(MAX_RUN + 1).fill(0), hits = Array(MAX_RUN + 1).fill(0);
+  let alive = Array(MAX_RUN + 1).fill(0); // số cầu đang chạy, theo độ dài
+  let hitList = [];
   const start = Math.min(draws.length - 1, range + 60); // thêm 60 kỳ để chuỗi đầu khoảng được tính đủ
-  let digits = digitsOf(draws[start]);
+
   for (let i = start - 1; i >= 0; i--) {
-    const seen = new Uint8Array(100);
-    for (const x of draws[i].nums) {
-      const two = x.slice(-2);
-      seen[+two] = 1;
-      if (both) seen[+(two[1] + two[0])] = 1;
+    const where = Array.from({ length: 10 }, () => []);
+    [...draws[i + 1].nums.join('')].forEach((c, p) => where[c].push(p));
+    const targets = new Set(any ? loTails(draws[i], size).flatMap(permutations) : loTails(draws[i], size));
+    const counted = i < range, next = Array(MAX_RUN + 1).fill(0);
+    if (counted) {
+      total[0] += count;
+      for (let k = 1; k <= MAX_RUN; k++) { total[k] += alive[k]; total[0] -= alive[k]; }
     }
-    for (let a = 0; a < n; a++) for (let b = both ? a + 1 : 0; b < n; b++) {
-      if (a === b) continue;
-      const p = a * n + b, hit = seen[digits[a] * 10 + digits[b]];
-      if (i < range) {
-        const k = Math.min(run[p], MAX_RUN);
-        total[k]++;
-        hits[k] += hit;
+    hitList = [];
+    const hit = p => {
+      const before = lastHit[p] === i + 1 ? run[p] : 0;
+      if (counted) hits[Math.min(before, MAX_RUN)]++;
+      run[p] = before + 1;
+      lastHit[p] = i;
+      next[Math.min(before + 1, MAX_RUN)]++;
+      if (i === 0) hitList.push(p);
+    };
+    for (const t of targets) {
+      for (const a of where[t[0]]) for (const b of where[t[1]]) {
+        if (any ? b <= a : b === a) continue;
+        if (size === 2) { hit(a * n + b); continue; }
+        for (const c of where[t[2]]) if (any ? c > b : c !== a && c !== b) hit((a * n + b) * n + c);
       }
-      run[p] = hit ? run[p] + 1 : 0;
     }
-    digits = digitsOf(draws[i]);
+    alive = next;
   }
-  const running = [];
-  for (let p = 0; p < run.length; p++) if (run[p]) {
-    const a = Math.floor(p / n), b = p % n;
-    let pair = `${digits[a]}${digits[b]}`;
-    if (both && digits[a] > digits[b]) pair = pair[1] + pair[0];
-    running.push({ a, b, run: run[p], pair });
-  }
-  running.sort((x, y) => y.run - x.run || x.pair - y.pair);
-  return { running, byRun: Array.from(total, (t, k) => ({ total: t, hits: hits[k] })) };
+
+  const digits = draws[0].nums.join('');
+  const running = hitList.map(p => {
+    const at = [];
+    for (let i = 0, rest = p; i < size; i++, rest = Math.floor(rest / n)) at.unshift(rest % n);
+    const number = at.map(x => digits[x]).join('');
+    return { at, run: run[p], number: any ? sortDigits(number) : number };
+  }).sort((x, y) => y.run - x.run || x.number - y.number);
+  return { running, byRun: total.map((t, k) => ({ total: t, hits: hits[k] })) };
 }
 
 /** Xác suất lý thuyết trong một kỳ (27 giải, mỗi giải có 2 số cuối ngẫu nhiên từ 00 đến 99). */
