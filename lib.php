@@ -8,7 +8,7 @@ const PAGE_SIZE = 100;
 // mã giải => [số lượng, số chữ số]: tổng cộng 27 số mỗi kỳ
 const PRIZES = ['db' => [1, 5], 'g1' => [1, 5], 'g2' => [2, 5], 'g3' => [6, 5], 'g4' => [4, 4], 'g5' => [6, 4], 'g6' => [3, 3], 'g7' => [4, 2]];
 // Các file code mà nút Update được phép ghi. Thư mục data/ không bao giờ bị đụng tới.
-const CODE_REQUIRED = ['index.html', 'admin.php', 'cron.php', 'lib.php', 'assets/app.js', 'assets/admin.js', 'assets/stats.js', 'assets/dom.js', 'assets/g7.js', 'assets/cau.js', 'assets/lo.js', 'assets/style.css'];
+const CODE_REQUIRED = ['index.html', 'admin.php', 'cron.php', 'lib.php', 'assets/app.js', 'assets/admin.js', 'assets/stats.js', 'assets/dom.js', 'assets/g7.js', 'assets/cau.js', 'assets/lo.js', 'assets/ai.js', 'assets/style.css'];
 const CODE_PATTERN = '~^([a-z0-9-]+\.html|admin\.php|cron\.php|lib\.php|README\.md|assets/[A-Za-z0-9_-]+\.(js|css|svg|png))$~D';
 
 class HttpError extends RuntimeException {}
@@ -149,6 +149,102 @@ function updatePage(int $page): array
     }
     flock($lock, LOCK_UN);
     return ['more' => !$done, 'latest' => $rows[0][0] ?? null, 'total' => count($rows), 'added' => $added];
+}
+
+const CLAUDE_API = 'https://api.anthropic.com/v1';
+const CLAUDE_MODELS = [
+    'claude-opus-5-6' => 'Opus 5.6: giỏi nhất ($4 / $20 mỗi triệu token vào / ra)',
+    'claude-sonnet-5-6' => 'Sonnet 5.6: cân bằng ($2 / $10)',
+    'claude-haiku-5-5' => 'Haiku 5.5: rẻ nhất ($0,1 / $0,5)',
+];
+
+function claudeHeaders(string $key): array
+{
+    return ["x-api-key: $key", 'anthropic-version: 2026-10-21', 'content-type: application/json'];
+}
+
+function claudeError(int $status, string $detail): string
+{
+    $known = [
+        401 => 'API key Claude sai hoặc đã bị thu hồi.',
+        402 => 'Tài khoản Claude API có vấn đề thanh toán. Kiểm tra mục Billing ở platform.claude.com.',
+        403 => 'API key Claude không có quyền dùng model này.',
+        404 => 'Tài khoản không dùng được model này. Chọn model khác.',
+        429 => 'Đã chạm giới hạn lượt dùng hoặc mức chi của Claude API. Thử lại sau.',
+        529 => 'Claude đang quá tải. Thử lại sau ít phút.',
+    ];
+    return $known[$status] ?? "Claude trả về lỗi $status" . ($detail === '' ? '.' : ": $detail");
+}
+
+/** Kiểm tra key và model bằng một lượt gọi không tốn tiền. */
+function checkClaude(string $key, string $model): void
+{
+    try {
+        httpGet(CLAUDE_API . "/models/$model", claudeHeaders($key));
+    } catch (HttpError $e) {
+        if ($e->getCode() === 0) throw $e;
+        throw new RuntimeException(claudeError($e->getCode(), ''));
+    }
+}
+
+/**
+ * Chuyển câu hỏi tới Claude và truyền thẳng câu trả lời (SSE) về trình duyệt.
+ * Trình duyệt giữ hội thoại và chạy các công cụ thống kê; API key chỉ nằm ở máy chủ.
+ */
+function streamClaude(string $payload): void
+{
+    $private = privateConfig();
+    if (empty($private['claude_key'])) throw new RuntimeException('Chưa có API key Claude. Nhập trong trang admin.');
+    if (strlen($payload) > 3000000) throw new RuntimeException('Hội thoại quá dài. Bấm “Hội thoại mới”.');
+    $in = json_decode($payload); // giữ dạng object để {} không bị đổi thành []
+    if (!is_object($in) || !is_string($in->system ?? null) || !is_array($in->tools ?? null) || !is_array($in->messages ?? null)) {
+        throw new RuntimeException('Dữ liệu gửi lên không hợp lệ.');
+    }
+    $model = isset(CLAUDE_MODELS[$private['claude_model'] ?? '']) ? $private['claude_model'] : 'claude-opus-5-6';
+    $request = [
+        'model' => $model, 'max_tokens' => 32000, 'stream' => true,
+        'cache_control' => ['type' => 'ephemeral'],
+        'output_config' => ['effort' => 'medium'],
+        'system' => $in->system, 'tools' => $in->tools, 'messages' => $in->messages,
+    ];
+    $headers = claudeHeaders($private['claude_key']);
+    if ($model !== 'claude-haiku-5-5') { // Haiku không hỗ trợ
+        $request['fallbacks'] = 'default';
+        $headers[] = 'anthropic-beta: server-side-fallback-2026-07-01';
+    }
+
+    @set_time_limit(600);
+    ignore_user_abort(true); // để PHP không thoát ngang mà bỏ ngỏ kết nối tới Claude (vẫn bị tính tiền)
+    @ini_set('zlib.output_compression', '0');
+    while (ob_get_level()) ob_end_clean();
+    $error = '';
+    $started = false;
+    $c = curl_init(CLAUDE_API . '/messages');
+    curl_setopt_array($c, [
+        CURLOPT_POST => true, CURLOPT_POSTFIELDS => toJson($request), CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 600,
+        CURLOPT_USERAGENT => 'xsmb-stats',
+        CURLOPT_WRITEFUNCTION => function ($c, $chunk) use (&$error, &$started) {
+            if (curl_getinfo($c, CURLINFO_RESPONSE_CODE) !== 200) {
+                $error .= $chunk;
+                return strlen($chunk);
+            }
+            if (!$started) {
+                $started = true;
+                header('Content-Type: text/event-stream; charset=utf-8');
+                header('X-Accel-Buffering: no'); // nginx không gom lại rồi mới gửi
+            }
+            echo $chunk;
+            flush();
+            return connection_aborted() ? 0 : strlen($chunk); // người dùng bấm Dừng thì ngắt luôn
+        },
+    ]);
+    $ok = curl_exec($c);
+    $status = curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+    if ($started) exit; // trình duyệt tự nhận ra luồng bị ngắt giữa chừng
+    if (!$ok) throw new RuntimeException('Không kết nối được Claude: ' . curl_error($c));
+    $detail = json_decode($error, true)['error']['message'] ?? '';
+    throw new RuntimeException(claudeError($status, is_string($detail) ? $detail : ''));
 }
 
 /** Bản code mới nhất trên nhánh mặc định của GitHub. */

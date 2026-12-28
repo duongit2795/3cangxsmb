@@ -1,6 +1,6 @@
 // Trang "Cầu lô" (2, 3 và 4 số).
-import { bridges, loTails, sortDigits, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=11';
-import { $, el, row, num, nf } from './dom.js?v=11';
+import { bridges, loTails, sortDigits, POSITIONS, MAX_RUN, fmtDate } from './stats.js?v=12';
+import { $, el, row, num, nf } from './dom.js?v=12';
 
 const LIMIT = 100;
 // few: số lượt tối thiểu để tỷ lệ ở bảng kiểm chứng có ý nghĩa.

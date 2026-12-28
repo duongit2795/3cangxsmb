@@ -44,6 +44,13 @@ $isSetup = !isset($private['password']);
 // Đổi mật khẩu thì mọi phiên đăng nhập cũ đều hết hiệu lực.
 $isAdmin = !$isSetup && hash_equals($private['password'], (string) ($_SESSION['admin'] ?? ''));
 
+// Trang thống kê hỏi: người xem có phải admin không, đã có key Claude chưa.
+if (isset($_GET['ai'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    echo toJson($isAdmin ? ['admin' => true, 'csrf' => $_SESSION['csrf'], 'ready' => !empty($private['claude_key']), 'model' => $private['claude_model'] ?? 'claude-opus-5-6'] : ['admin' => false]);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json; charset=utf-8');
     try {
@@ -89,6 +96,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (preg_match('/[^\x21-\x7e]/', $key)) throw new RuntimeException('API key có ký tự không hợp lệ.');
                     savePrivate(['api_key' => $key]);
                     break;
+                case 'claude':
+                    $key = text('claude_key', 300) ?: ($private['claude_key'] ?? '');
+                    $model = text('claude_model', 40);
+                    if ($key === '') throw new RuntimeException('Chưa nhập API key Claude.');
+                    if (preg_match('/[^\x21-\x7e]/', $key)) throw new RuntimeException('API key có ký tự không hợp lệ.');
+                    if (!isset(CLAUDE_MODELS[$model])) throw new RuntimeException('Model không hợp lệ.');
+                    checkClaude($key, $model);
+                    savePrivate(['claude_key' => $key, 'claude_model' => $model]);
+                    break;
+                case 'ai':
+                    streamClaude(is_string($_POST['payload'] ?? null) ? $_POST['payload'] : '');
+                    break;
                 case 'password':
                     if (!is_string($_POST['old'] ?? null) || !password_verify($_POST['old'], $private['password'])) throw new RuntimeException('Mật khẩu hiện tại không đúng.');
                     savePrivate(['password' => newPassword()]);
@@ -132,7 +151,7 @@ if ($isAdmin) {
   <meta name="csrf" content="<?= h($_SESSION['csrf']) ?>">
   <title>Admin XSMB</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/style.css?v=11">
+  <link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body>
 <div class="wrap admin">
@@ -203,6 +222,19 @@ if ($isAdmin) {
   </section>
 
   <section class="card">
+    <h2>AI Claude</h2>
+    <p class="sub">Dùng cho mục “Hỏi AI” ở trang thống kê, chỉ admin đã đăng nhập mới hỏi được. Tạo key tại <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> (tính tiền theo lượt dùng, tách riêng với gói claude.ai). Nên đặt mức chi tối đa ở đó.</p>
+    <form data-action="claude" data-done="Key hợp lệ, đã lưu.">
+      <div class="fields">
+        <label><?= empty($private['claude_key']) ? 'Chưa có key. Nhập key' : 'Đã có key. Để trống nếu chỉ đổi model' ?><input type="password" name="claude_key" maxlength="300" autocomplete="off"<?= empty($private['claude_key']) ? ' required' : '' ?>></label>
+        <label>Model<select name="claude_model"><?php foreach (CLAUDE_MODELS as $k => $name): ?><option value="<?= h($k) ?>"<?= $k === ($private['claude_model'] ?? 'claude-opus-5-6') ? ' selected' : '' ?>><?= h($name) ?></option><?php endforeach ?></select></label>
+      </div>
+      <button>Lưu và kiểm tra</button>
+      <p class="msg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="card">
     <h2>Tự động lấy kết quả mỗi tối</h2>
     <p class="sub">Trong aaPanel, vào Cron, thêm tác vụ Shell Script, chạy hằng ngày lúc 18:45 giờ Việt Nam, với lệnh:</p>
     <code><?= h(PHP_BINDIR . '/php ' . escapeshellarg(__DIR__ . '/cron.php')) ?></code>
@@ -221,6 +253,6 @@ if ($isAdmin) {
   </section>
 <?php endif ?>
 </div>
-<script type="module" src="assets/admin.js?v=11"></script>
+<script type="module" src="assets/admin.js?v=12"></script>
 </body>
 </html>

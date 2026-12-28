@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thống kê XSMB</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/style.css?v=11">
+  <link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body>
 <div class="wrap">
@@ -13,7 +13,7 @@
   <p class="sub" id="updated">Đang tải dữ liệu…</p>
   <div class="notice" id="notice" hidden></div>
 
-  <nav id="nav" hidden><a href="#" data-page="main">Tổng hợp</a><a href="#giai7" data-page="g7">3 càng từ giải 7</a><a href="#cau-lo" data-page="cau" data-size="2">Cầu lô 2 số</a><a href="#cau-lo-3" data-page="cau" data-size="3">Cầu lô 3 số</a><a href="#cau-lo-4" data-page="cau" data-size="4">Cầu lô 4 số</a><a href="#phan-tich" data-page="lo">Phân tích lô</a></nav>
+  <nav id="nav" hidden><a href="#" data-page="main">Tổng hợp</a><a href="#giai7" data-page="g7">3 càng từ giải 7</a><a href="#cau-lo" data-page="cau" data-size="2">Cầu lô 2 số</a><a href="#cau-lo-3" data-page="cau" data-size="3">Cầu lô 3 số</a><a href="#cau-lo-4" data-page="cau" data-size="4">Cầu lô 4 số</a><a href="#phan-tich" data-page="lo">Phân tích lô</a><a href="#ai" data-page="ai">Hỏi AI</a></nav>
 
   <main id="main" hidden>
     <div class="filters row">
@@ -165,9 +165,24 @@
       </section>
     </div>
   </main>
+  <main id="ai" hidden>
+    <section class="card">
+      <div class="row between"><h2>Hỏi AI Claude</h2><button id="aiNew" hidden>Hội thoại mới</button></div>
+      <p class="sub" id="aiState">Đang kiểm tra…</p>
+      <div id="aiChat" hidden>
+        <div id="aiLog" aria-live="polite"></div>
+        <div id="aiIdeas"></div>
+        <form id="aiForm">
+          <textarea id="aiInput" rows="2" maxlength="4000" aria-label="Câu hỏi" placeholder="Hỏi về kết quả, cầu lô, tần suất…"></textarea>
+          <button class="primary" id="aiSend">Gửi</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
   <footer>Số liệu mô tả các kỳ đã quay. Mỗi kỳ quay là ngẫu nhiên và độc lập, nên số lâu chưa ra không dễ ra hơn các số khác. Nguồn: xosoapi.online.</footer>
 </div>
 <div id="tip" hidden></div>
-<script type="module" src="assets/app.js?v=11"></script>
+<script type="module" src="assets/app.js?v=12"></script>
 </body>
 </html>

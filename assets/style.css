@@ -117,3 +117,14 @@ input.big-input { font-size: 26px; font-weight: 700; max-width: 180px; letter-sp
 .note { margin-top: 12px; }
 @media (max-width: 760px) { nav { gap: 0 16px; flex-wrap: wrap; } nav a { font-size: 14px; padding: 8px 0; } }
 #cauList td:last-child, #cauDetailRows td:last-child { white-space: normal; }
+#ai { padding-top: 12px; }
+.ai-user { background: var(--soft); border-radius: 10px; padding: 10px 14px; margin: 16px 0 10px auto; width: fit-content; max-width: 85%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-ai { overflow-wrap: anywhere; }
+.ai-ai p { margin: 8px 0; }
+.ai-ai h3 { color: var(--ink); font-size: 15px; margin: 14px 0 4px; }
+.ai-ai ul, .ai-ai ol { padding-left: 22px; margin: 8px 0; }
+.ai-ai td, .ai-ai th { white-space: normal; }
+#aiIdeas { display: grid; gap: 8px; margin-bottom: 14px; }
+#aiIdeas button { text-align: left; }
+#aiForm { display: flex; gap: 8px; align-items: flex-end; margin-top: 12px; }
+#aiForm button { flex: none; }

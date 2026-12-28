@@ -1,8 +1,9 @@
-import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=11';
-import { $, el, row, num, nf, special } from './dom.js?v=11';
-import { initG7 } from './g7.js?v=11';
-import { initCau, showCau } from './cau.js?v=11';
-import { initLo } from './lo.js?v=11';
+import { PRIZES, MODES, parse, analyse, digitCounts, fmtDate } from './stats.js?v=12';
+import { $, el, row, num, nf, special } from './dom.js?v=12';
+import { initG7 } from './g7.js?v=12';
+import { initCau, showCau } from './cau.js?v=12';
+import { initLo } from './lo.js?v=12';
+import { initAi, showAi } from './ai.js?v=12';
 
 const RANGES = [30, 60, 100, 200, 365, 1000];
 
@@ -57,6 +58,7 @@ async function init() {
   initG7(draws);
   initCau(draws);
   initLo(draws);
+  initAi(draws);
   const route = () => {
     const links = [...$('nav').children];
     const current = links.find(a => a.hash === location.hash) ?? links[0];
@@ -65,6 +67,7 @@ async function init() {
       $(a.dataset.page).hidden = a.dataset.page !== current.dataset.page;
     }
     if (current.dataset.page === 'cau') showCau(+current.dataset.size);
+    if (current.dataset.page === 'ai') showAi();
   };
   onhashchange = () => { route(); scrollTo(0, 0); };
   $('nav').hidden = false;
